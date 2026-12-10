@@ -53,7 +53,11 @@ class BrokerTest extends TestCase
 
         $cacheable = new TestModel(['id' => 1]);
 
+        $this->freezeSecond();
+
         $this->makeBroker()->forever($cacheable, 'foo', 'bar');
+
+        $this->travel(1)->year();
 
         $this->assertEquals(
             $this->app->make('cache')->tags([$cacheable->getCacheKey(), $cacheable->getCacheKey().'.'.$cacheable->id])->get('foo'),
@@ -99,6 +103,67 @@ class BrokerTest extends TestCase
         );
 
         Event::assertDispatched(CacheableKeyWritten::class);
+    }
+
+    #[Test]
+    public function it_expires_put_and_remember_entries_after_sixty_minutes_by_default()
+    {
+        $writtenAt = $this->freezeSecond()->toImmutable();
+        $broker = $this->makeBroker();
+        $cacheable = new TestModel(['id' => 1]);
+
+        $broker->put($cacheable, 'put', 'stored');
+        $broker->remember($cacheable, 'remember', static fn () => 'remembered');
+
+        $this->travelTo($writtenAt->addSeconds(61));
+        $this->assertSame('stored', $broker->get($cacheable, 'put'));
+        $this->assertSame('remembered', $broker->get($cacheable, 'remember'));
+
+        $this->travelTo($writtenAt->addHour()->subSecond());
+        $this->assertSame('stored', $broker->get($cacheable, 'put'));
+        $this->assertSame('remembered', $broker->get($cacheable, 'remember'));
+
+        $this->travelTo($writtenAt->addHour());
+        $this->assertNull($broker->get($cacheable, 'put'));
+        $this->assertNull($broker->get($cacheable, 'remember'));
+    }
+
+    #[Test]
+    public function it_treats_explicit_integer_ttls_as_minutes()
+    {
+        $writtenAt = $this->freezeSecond()->toImmutable();
+        $broker = $this->makeBroker();
+        $cacheable = new TestModel(['id' => 1]);
+
+        $broker->put($cacheable, 'put', 'stored', 5);
+        $broker->remember($cacheable, 'remember', static fn () => 'remembered', 5);
+
+        $this->travelTo($writtenAt->addMinutes(5)->subSecond());
+        $this->assertSame('stored', $broker->get($cacheable, 'put'));
+        $this->assertSame('remembered', $broker->get($cacheable, 'remember'));
+
+        $this->travelTo($writtenAt->addMinutes(5));
+        $this->assertNull($broker->get($cacheable, 'put'));
+        $this->assertNull($broker->get($cacheable, 'remember'));
+    }
+
+    #[Test]
+    public function it_treats_carbon_ttls_as_absolute_deadlines()
+    {
+        $expiresAt = $this->freezeSecond()->copy()->addSeconds(90);
+        $broker = $this->makeBroker();
+        $cacheable = new TestModel(['id' => 1]);
+
+        $broker->put($cacheable, 'put', 'stored', $expiresAt);
+        $broker->remember($cacheable, 'remember', static fn () => 'remembered', $expiresAt);
+
+        $this->travelTo($expiresAt->copy()->subSecond());
+        $this->assertSame('stored', $broker->get($cacheable, 'put'));
+        $this->assertSame('remembered', $broker->get($cacheable, 'remember'));
+
+        $this->travelTo($expiresAt);
+        $this->assertNull($broker->get($cacheable, 'put'));
+        $this->assertNull($broker->get($cacheable, 'remember'));
     }
 
     #[Test]
