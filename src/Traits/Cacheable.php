@@ -11,6 +11,13 @@ trait Cacheable
      */
     public static function bootCacheable()
     {
+        if (method_exists(static::class, 'whenBooted')) {
+            static::whenBooted(static fn () => static::observe(Observer::class));
+
+            return;
+        }
+
+        // Early Laravel 12 releases allow observe() during boot and lack whenBooted().
         static::observe(Observer::class);
     }
 

@@ -1,75 +1,69 @@
-# Broker [![Build Status](https://travis-ci.org/michaeljennings/broker.svg?branch=master)](https://travis-ci.org/michaeljennings/broker) [![Coverage Status](https://coveralls.io/repos/github/michaeljennings/broker/badge.svg?branch=master)](https://coveralls.io/github/michaeljennings/broker?branch=master)
+# Broker [![Tests](https://github.com/michaeljennings/broker/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/michaeljennings/broker/actions/workflows/tests.yml) [![Coverage Status](https://coveralls.io/repos/github/michaeljennings/broker/badge.svg?branch=master)](https://coveralls.io/github/michaeljennings/broker?branch=master)
 
-A laravel package that allows you to cache items against an object. For example you may want to cache a user's navigation items against the user model.
+Broker is a Laravel package for caching values by object. For example, you can cache a user's navigation items against the user model.
 
 ```php
-broker()->put($user, 'navigation', $navigationItems, 60);
+broker()->put($user, 'navigation', $navigationItems);
 ```
+
+## Requirements
+
+| Laravel | Tested PHP versions |
+| --- | --- |
+| 12.x | 8.2–8.5 |
+| 13.x | 8.3–8.5 |
+
+Broker 2.x requires PHP 8.2 or later and Illuminate 12 or later. The Illuminate constraints allow future majors to resolve through Composer. The table lists the versions covered by CI.
+
+Use a Laravel cache store that supports tags, such as Redis or Memcached. [Laravel cache tags](https://laravel.com/docs/13.x/cache#cache-tags)
 
 ## Installation
 
-To install through composer simply run the following command:
-
-```
-composer require michaeljennings/broker
+```sh
+composer require "michaeljennings/broker:^2.0"
 ```
 
-Or add the following to your `composer.json` file:
+Laravel automatically discovers Broker's service provider and facade alias.
 
-```
-{
-  "require": {
-    "michaeljennings/broker": "^1.0"
-  }
-}
-```
+### Upgrading from Broker 1.x
 
-And then run `composer install`.
-
-For Laravel 5.5 and upwards, the service provider and facade will be loaded automatically. For older versions of Laravel, you will need to add the broker service provider into your providers array in `config/app.php`.
-
-```php
-'providers' => [
-  ...
-  'Michaeljennings\Broker\BrokerServiceProvider'
-  ...
-];
-```
-
-The package also comes with a facade, to use it add it to your aliases array in config/app.php.
-
-```php
-'aliases' => [
-  ...
-  'Broker' => 'Michaeljennings\Broker\Facades\Broker',
-  ...
-];
-```
+- Upgrade the application to Laravel 12 or later and use a PHP version listed above for your Laravel release.
+- Models using Broker's `Cacheable` trait register the observer automatically. On Laravel 13, Broker registers it after the model boots and preserves the model's own `booted()` hook. If you register the observer yourself on a model without the trait, call `observe()` from that model's `booted()` method.
+- Omitting the TTL in `put()` or `remember()` gives a 60-minute lifetime. Integer TTLs are in minutes, and a Carbon instance specifies an absolute expiration time.
 
 ## Cacheable Entities
 
-To make a class cacheable you need to implement the `Michaeljennings\Broker\Contracts\Cacheable` interface and implement the `getCacheKey` method. This must return a unique key for this class. 
+Implement the `Michaeljennings\Broker\Contracts\Cacheable` interface. Return a key for the entity type from `getCacheKey()` and an identifier for the individual entity from `getKey()`.
 
 ```php
 class Dummy implements \Michaeljennings\Broker\Contracts\Cacheable
 {
-	public function getCacheKey()
-	{
-		return get_class($this);
-	}
+    public function __construct(private int $id)
+    {
+    }
+
+    public function getCacheKey()
+    {
+        return self::class;
+    }
+
+    public function getKey()
+    {
+        return $this->id;
+    }
 }
 ```
 
 ### Cacheable Models
 
-If you want to make an eloquent model cacheable you can use the `Michaeljennings\Broker\Traits\Cacheable` trait. This automatically uses the table name as the cache key.
+Use the `Michaeljennings\Broker\Traits\Cacheable` trait on Eloquent models. It uses the table name as the cache key and clears the model's entries when it is saved, updated, deleted, or restored.
 
 ```php
 use Illuminate\Database\Eloquent\Model;
 
 class Dummy extends Model implements \Michaeljennings\Broker\Contracts\Cacheable
 {
-	use \Michaeljennings\Broker\Traits\Cacheable;
+    use \Michaeljennings\Broker\Traits\Cacheable;
 }
 ```
 
@@ -79,11 +73,11 @@ Broker can be accessed either by its facade, its helper method, or through its I
 
 ```php
 // Facade
-Michaeljennings\Broker\Facades\Broker::get($cachable, 'key');
+Michaeljennings\Broker\Facades\Broker::get($cacheable, 'key');
 // Helper
-broker()->get($cachable, 'key');
+broker($cacheable, 'key');
 // IOC Binding
-app(Michaeljennings\Broker\Contracts\Broker)->get($cachable, 'key');
+app(Michaeljennings\Broker\Contracts\Broker::class)->get($cacheable, 'key');
 ```
 
 ### Retrieving Items From Cache
@@ -104,29 +98,30 @@ broker()->has($cacheable, 'key');
 
 #### Retrieve/Store
 
-Occasionally you may want to retrieve an item, but also set the value if it is not set. You can do this using the `remember` method.
+`remember()` returns the cached value or runs the callback and caches its result. The optional fourth argument accepts the same TTL as `put()`.
 
 ```php
-broker()->remember($cacheable, 'key', function() {
-  return DB::table('users')->get();
+broker()->remember($cacheable, 'key', function () {
+    return DB::table('users')->get();
 });
 ```
 
 ### Storing Items In The Cache
 
-The `put` method will add an item to the cache for the cacheable entity. By default items will be stored for 60 minutes, but you can specify the amount minutes.
+`put()` and `remember()` cache new entries for 60 minutes by default. Pass an integer to set a different lifetime in minutes or a Carbon instance to set an exact deadline.
 
 ```php
 broker()->put($cacheable, 'key', 'value');
-broker()->put($cacheable, 'key', 'value', $minutes);
+broker()->put($cacheable, 'key', 'value', 15);
+broker()->put($cacheable, 'key', 'value', now()->addMinutes(15));
 ```
 
 #### Storing Items Forever
 
-The `forever` method will store items in the cache indefinitely. These items will need to be removed manually with the `forget` method.
+`forever()` stores an item without an expiration time. You can remove it with `forget()` or by flushing the entity's cache.
 
 ```php
-broker()->forever($cacheable, 'key');
+broker()->forever($cacheable, 'key', 'value');
 ```
 
 ### Removing Items From The Cache
@@ -148,5 +143,12 @@ Occasionally changes in your application may require you to flush the cache for 
 To this you can use the `flushAll` method and pass it the class you want to flush.
 
 ```php
-broker()->flushAll(App\User::class);
+broker()->flushAll(App\Models\User::class);
+```
+
+## Running the tests
+
+```sh
+composer install
+composer test
 ```

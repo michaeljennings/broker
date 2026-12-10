@@ -9,16 +9,19 @@
     }
   ],
   "require": {
-    "illuminate/cache": ">=5.0",
-    "illuminate/database": ">=5.0",
-    "illuminate/events": ">=5.0",
-    "nesbot/carbon": "^1.0|^2.0"
+    "php": ">=8.2",
+    "illuminate/cache": ">=12.0",
+    "illuminate/contracts": ">=12.0",
+    "illuminate/database": ">=12.0",
+    "illuminate/events": ">=12.0",
+    "illuminate/queue": ">=12.0",
+    "illuminate/support": ">=12.0",
+    "nesbot/carbon": "^3.0"
   },
   "require-dev": {
-    "mockery/mockery": "^1.0",
-    "orchestra/testbench": ">=3.0",
-    "phpunit/phpunit": ">=4.0",
-    "php-coveralls/php-coveralls": "^2.1"
+    "orchestra/testbench": "^10.8 || ^11.0",
+    "phpunit/phpunit": "^11.5.50 || ^12.5.8 || ^13.0",
+    "symfony/translation": "^7.4 || ^8.0"
   },
   "autoload": {
     "psr-4": {
@@ -32,6 +35,9 @@
     "psr-4": {
       "Michaeljennings\\Broker\\Tests\\": "tests/"
     }
+  },
+  "scripts": {
+    "test": "vendor/bin/phpunit"
   },
   "extra": {
     "laravel": {

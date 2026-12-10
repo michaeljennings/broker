@@ -10,7 +10,7 @@ if ( ! function_exists('broker')) {
      * @param null                                             $key
      * @return \Michaeljennings\Broker\Broker
      */
-    function broker(\Michaeljennings\Broker\Contracts\Cacheable $cacheable = null, $key = null) {
+    function broker(?\Michaeljennings\Broker\Contracts\Cacheable $cacheable = null, $key = null) {
         if ( ! $cacheable) {
             return app('broker');
         }

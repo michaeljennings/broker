@@ -4,12 +4,11 @@ namespace Michaeljennings\Broker\Tests;
 
 use Michaeljennings\Broker\Contracts\Broker;
 use Michaeljennings\Broker\Tests\Fixtures\TestModel;
+use PHPUnit\Framework\Attributes\Test;
 
 class HelperTest extends TestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_returns_the_broker_instance()
     {
         $broker = broker();
@@ -17,9 +16,7 @@ class HelperTest extends TestCase
         $this->assertInstanceOf(Broker::class, $broker);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_gets_an_item_from_the_cache()
     {
         $cacheable = new TestModel(['id' => 1]);
