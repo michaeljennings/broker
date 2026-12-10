@@ -3,12 +3,11 @@
 namespace Michaeljennings\Broker\Tests;
 
 use Michaeljennings\Broker\Tests\Fixtures\CacheableModel;
+use PHPUnit\Framework\Attributes\Test;
 
 class CacheableTest extends TestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function by_default_it_gets_the_table_as_the_cache_key()
     {
         $cacheable = new CacheableModel();
@@ -16,9 +15,7 @@ class CacheableTest extends TestCase
         $this->assertEquals('test_data', $cacheable->getCacheKey());
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_clears_the_cache_for_the_cacheable_entity()
     {
         $cacheable = new CacheableModel(['id' => 1]);
@@ -30,9 +27,7 @@ class CacheableTest extends TestCase
         $this->assertNull(broker()->get($cacheable, 'foo'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_clears_the_cache_for_the_cacheable_type()
     {
         $cacheable = new CacheableModel(['id' => 1]);

@@ -8,12 +8,11 @@ use Michaeljennings\Broker\Events\CacheableFlushed;
 use Michaeljennings\Broker\Events\CacheableKeyForgotten;
 use Michaeljennings\Broker\Events\CacheableKeyWritten;
 use Michaeljennings\Broker\Tests\Fixtures\TestModel;
+use PHPUnit\Framework\Attributes\Test;
 
 class BrokerTest extends TestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_stores_an_item_in_the_cache()
     {
         Event::fake();
@@ -30,9 +29,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableKeyWritten::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_stores_an_item_in_the_cache_and_passes_the_ttl_as_carbon()
     {
         Event::fake();
@@ -49,9 +46,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableKeyWritten::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_stores_an_item_in_the_cache_forever()
     {
         Event::fake();
@@ -68,9 +63,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableKeyWritten::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_stores_an_item_in_the_cache_using_a_callback()
     {
         Event::fake();
@@ -89,9 +82,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableKeyWritten::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_stores_an_item_in_the_cache_using_a_callback_and_sets_the_ttl_as_carbon()
     {
         Event::fake();
@@ -110,9 +101,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableKeyWritten::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_retrieves_an_item_from_the_cache()
     {
         $broker = $this->makeBroker();
@@ -123,9 +112,7 @@ class BrokerTest extends TestCase
         $this->assertEquals($broker->get($cacheable, 'foo'), 'bar');
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_checks_if_an_item_is_in_the_cache()
     {
         $broker = $this->makeBroker();
@@ -138,9 +125,7 @@ class BrokerTest extends TestCase
         $this->assertTrue($broker->has($cacheable, 'foo'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_removes_an_item_from_the_cache()
     {
         Event::fake();
@@ -159,9 +144,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableKeyForgotten::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_removes_multiple_items_from_the_cache()
     {
         Event::fake();
@@ -183,9 +166,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableKeyForgotten::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_flushes_all_of_the_keys_for_a_cacheable_entity()
     {
         Event::fake();
@@ -207,9 +188,7 @@ class BrokerTest extends TestCase
         Event::assertDispatched(CacheableFlushed::class);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_removes_all_of_the_cache_for_a_cacheable_type()
     {
         $broker = $this->makeBroker();
@@ -229,9 +208,7 @@ class BrokerTest extends TestCase
         $this->assertEquals($broker->get($admin, 'foo'), 'bar');
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_removes_all_of_the_cache_all_against_a_tag()
     {
         $broker = $this->makeBroker();

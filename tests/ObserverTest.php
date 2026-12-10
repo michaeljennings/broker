@@ -4,12 +4,11 @@ namespace Michaeljennings\Broker\Tests;
 
 use Michaeljennings\Broker\Observer;
 use Michaeljennings\Broker\Tests\Fixtures\TestModel;
+use PHPUnit\Framework\Attributes\Test;
 
 class ObserverTest extends TestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_flushes_the_cache_when_an_entity_is_saved()
     {
         $observer = $this->makeObserver();
@@ -22,9 +21,7 @@ class ObserverTest extends TestCase
         $this->assertNull(broker()->get($cacheable, 'foo'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_flushes_the_cache_when_an_entity_is_updated()
     {
         $observer = $this->makeObserver();
@@ -37,9 +34,7 @@ class ObserverTest extends TestCase
         $this->assertNull(broker()->get($cacheable, 'foo'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_flushes_the_cache_when_an_entity_is_restored()
     {
         $observer = $this->makeObserver();
@@ -52,9 +47,7 @@ class ObserverTest extends TestCase
         $this->assertNull(broker()->get($cacheable, 'foo'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_flushes_the_cache_when_an_entity_is_deleted()
     {
         $observer = $this->makeObserver();
